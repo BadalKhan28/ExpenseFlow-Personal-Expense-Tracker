@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+
+            <h2>Expense<span>Flow</span></h2>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="/">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('transactions') }}">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                <span>Transactions</span>
+            </a>
+
+            <a href="{{ url_for('income') }}">
+                <i class="fa-solid fa-money-bill-trend-up"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="{{ url_for('expenses') }}">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="{{ url_for('reports') }}">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <p class="nav-heading">PREFERENCES</p>
+
+            <a href="{{ url_for('settings') }}" class="active">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <div>
+                <strong>ExpenseFlow</strong>
+                <small>Personal Finance Manager</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div class="welcome-text">
+                <h1>My Profile</h1>
+                <p>Manage your personal account information.</p>
+            </div>
+
+            <a href="/" class="profile-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                Dashboard
+            </a>
+
+        </header>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        {% if customer %}
+
+        <!-- Profile Overview -->
+        <section class="profile-overview">
+
+            <div class="profile-large-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+
+            <div class="profile-overview-info">
+
+                <h2>{{ customer.FullName }}</h2>
+
+                <p>
+                    <i class="fa-regular fa-envelope"></i>
+                    {{ customer.Email }}
+                </p>
+
+                <span class="account-status">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Personal Account
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Profile Form -->
+        <section class="profile-form-card">
+
+            <div class="profile-section-heading">
+
+                <div>
+                    <h2>
+                        <i class="fa-regular fa-id-card"></i>
+                        Personal Information
+                    </h2>
+
+                    <p>Update your account details below.</p>
+                </div>
+
+                <span class="edit-label">
+                    <i class="fa-solid fa-pen"></i>
+                    Edit Profile
+                </span>
+
+            </div>
+
+
+            <form method="POST" action="{{ url_for('settings') }}">
+
+                <div class="profile-form-grid">
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-regular fa-user"></i>
+                            Full Name
+                        </label>
+
+                        <input type="text"
+                               name="full_name"
+                               value="{{ customer.FullName or '' }}"
+                               placeholder="Enter your full name"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-phone"></i>
+                            Phone Number
+                        </label>
+
+                        <input type="tel"
+                               name="phone_number"
+                               value="{{ customer.PhoneNumber or '' }}"
+                               placeholder="Enter phone number"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-regular fa-envelope"></i>
+                            Email Address
+                        </label>
+
+                        <input type="email"
+                               name="email"
+                               value="{{ customer.Email or '' }}"
+                               placeholder="Enter email address"
+                               required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-regular fa-calendar"></i>
+                            Account Created
+                        </label>
+
+                        <input type="date"
+                               name="created_at"
+                               value="{{ customer.CreatedAt.strftime('%Y-%m-%d') if customer.CreatedAt else '' }}"
+                               required>
+                    </div>
+
+                </div>
+
+
+                <div class="profile-form-footer">
+
+                    <p>
+                        <i class="fa-solid fa-circle-info"></i>
+                        Make sure your information is correct.
+                    </p>
+
+                    <button type="submit" class="save-profile-btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        {% else %}
+
+        <section class="profile-form-card">
+            <h2>No user profile found.</h2>
+            <p>Please sign in to view your account information.</p>
+        </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

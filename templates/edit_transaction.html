@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaction | ExpenseFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2>ExpenseFlow</h2>
+
+        <nav>
+            <a href="{{ url_for('home') }}">Dashboard</a>
+            <a href="{{ url_for('transactions') }}">Transactions</a>
+            <a href="{{ url_for('income') }}">Income</a>
+            <a href="{{ url_for('expenses') }}">Expenses</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('settings') }}">Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h1>Edit Transaction</h1>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST"
+              action="{{ url_for('edit_transaction', transaction_id=transaction.TransactionID) }}"
+              class="transaction-form">
+
+            <label>Transaction Title</label>
+            <input type="text" name="title"
+                   value="{{ transaction.Title }}" required>
+
+            <label>Amount (PKR)</label>
+            <input type="number" name="amount"
+                   value="{{ transaction.Amount }}"
+                   step="0.01" min="0.01" required>
+
+            <label>Category</label>
+            <select name="category" required>
+                {% for category in ['Food', 'Transport', 'Shopping', 'Bills', 'Salary', 'Education', 'Health', 'Entertainment', 'Other'] %}
+                    <option value="{{ category }}"
+                        {% if transaction.Category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Transaction Type</label>
+            <select name="transaction_type" required>
+                <option value="Income"
+                    {% if transaction.TransactionType == 'Income' %}selected{% endif %}>
+                    Income
+                </option>
+
+                <option value="Expense"
+                    {% if transaction.TransactionType == 'Expense' %}selected{% endif %}>
+                    Expense
+                </option>
+            </select>
+
+            <label>Transaction Date</label>
+            <input type="date" name="transaction_date"
+                   value="{{ transaction.TransactionDate.strftime('%Y-%m-%d') }}"
+                   required>
+
+            <label>Description / Notes</label>
+            <textarea name="notes">{{ transaction.Notes or '' }}</textarea>
+
+            <button type="submit">Update Transaction</button>
+
+            <a href="{{ url_for('transactions') }}"
+               class="reset-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </main>
+
+</div>
+
+</body>
+</html>

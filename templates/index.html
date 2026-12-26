@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ExpenseFlow | Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* Account Dropdown Fix */
+
+        .profile-dropdown {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .profile {
+            cursor: pointer;
+        }
+
+        #accountMenu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            min-width: 230px;
+            z-index: 9999;
+        }
+
+        #accountMenu.show {
+            display: block !important;
+        }
+
+        .profile .arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .profile.active .arrow {
+            transform: rotate(180deg);
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+
+            <h2>Expense<span>Flow</span></h2>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav>
+
+            <a href="/" class="active">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('transactions') }}">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                <span>Transactions</span>
+            </a>
+
+            <a href="{{ url_for('income') }}">
+                <i class="fa-solid fa-money-bill-trend-up"></i>
+                <span>Income</span>
+            </a>
+
+            <a href="{{ url_for('expenses') }}">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Expenses</span>
+            </a>
+
+            <a href="{{ url_for('reports') }}">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Reports</span>
+            </a>
+
+            <p class="nav-heading">PREFERENCES</p>
+
+            <a href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <div>
+                <strong>ExpenseFlow</strong>
+                <small>Personal Finance Manager</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <div class="welcome-text">
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your financial overview.</p>
+            </div>
+
+
+            <!-- My Account Dropdown -->
+            <div class="profile-dropdown">
+
+                <button type="button"
+                        class="profile"
+                        id="accountButton"
+                        aria-expanded="false"
+                        aria-controls="accountMenu">
+
+                    <div class="avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div class="profile-info">
+                        <strong>My Account</strong>
+                        <small>{{ session.get('user_name', 'Personal Account') }}</small>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+
+                </button>
+
+
+                <div class="account-menu" id="accountMenu">
+
+                    <div class="account-menu-header">
+                        <strong>{{ session.get('user_name', 'My Account') }}</strong>
+                        <small>Manage your account</small>
+                    </div>
+
+                    <a href="{{ url_for('settings') }}">
+                        <i class="fa-regular fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+
+                    <a href="{{ url_for('settings') }}">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Settings</span>
+                    </a>
+
+                    <div class="menu-divider"></div>
+
+                    <a href="{{ url_for('logout') }}" class="logout-link">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Summary Cards -->
+        <section class="summary-cards">
+
+            <div class="card balance-card">
+
+                <div class="card-top">
+
+                    <div>
+                        <p>Total Balance</p>
+                        <h2>Rs. {{ "{:,.2f}".format(total_balance) }}</h2>
+                    </div>
+
+                    <div class="card-icon">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+
+                </div>
+
+                <span>Available balance</span>
+
+            </div>
+
+
+            <div class="card income-card">
+
+                <div class="card-top">
+
+                    <div>
+                        <p>Total Income</p>
+                        <h2>Rs. {{ "{:,.2f}".format(total_income) }}</h2>
+                    </div>
+
+                    <div class="card-icon">
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </div>
+
+                </div>
+
+                <span>Money received</span>
+
+            </div>
+
+
+            <div class="card expense-card">
+
+                <div class="card-top">
+
+                    <div>
+                        <p>Total Expenses</p>
+                        <h2>Rs. {{ "{:,.2f}".format(total_expenses) }}</h2>
+                    </div>
+
+                    <div class="card-icon">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </div>
+
+                </div>
+
+                <span>Money spent</span>
+
+            </div>
+
+
+            <div class="card transaction-card">
+
+                <div class="card-top">
+
+                    <div>
+                        <p>Total Transactions</p>
+                        <h2>{{ total_transactions }}</h2>
+                    </div>
+
+                    <div class="card-icon">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+
+                </div>
+
+                <span>Recorded transactions</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Charts -->
+        <section class="charts-container">
+
+            <div class="chart-card">
+
+                <div class="chart-heading">
+                    <h2>Income vs Expenses</h2>
+                    <i class="fa-solid fa-chart-column"></i>
+                </div>
+
+                <canvas id="incomeExpenseChart"></canvas>
+
+            </div>
+
+
+            <div class="chart-card">
+
+                <div class="chart-heading">
+                    <h2>Monthly Expenses</h2>
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+
+                <canvas id="monthlyExpenseChart"></canvas>
+
+            </div>
+
+
+            <div class="chart-card">
+
+                <div class="chart-heading">
+                    <h2>Category-wise Spending</h2>
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+
+                <canvas id="categoryChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- Recent Transactions -->
+        <section class="transactions">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>Your latest financial activities</p>
+                </div>
+
+                <a href="{{ url_for('add_transaction') }}" class="add-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Transaction
+                </a>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for transaction in recent_transactions %}
+
+                        <tr>
+
+                            <td>
+                                <div class="transaction-description">
+
+                                    <div class="transaction-icon">
+                                        <i class="fa-solid fa-receipt"></i>
+                                    </div>
+
+                                    <strong>{{ transaction.Title }}</strong>
+
+                                </div>
+                            </td>
+
+
+                            <td>
+                                <span class="category-badge">
+                                    {{ transaction.Category }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                {{ transaction.TransactionDate.strftime('%d %b %Y') }}
+                            </td>
+
+
+                            {% if transaction.TransactionType|lower == 'income' %}
+
+                            <td class="income">
+                                + Rs. {{ "{:,.2f}".format(transaction.Amount) }}
+                            </td>
+
+                            {% else %}
+
+                            <td class="expense">
+                                - Rs. {{ "{:,.2f}".format(transaction.Amount) }}
+                            </td>
+
+                            {% endif %}
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <p>No transactions found.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+    // Chart Data
+
+    const income = {{ total_income | tojson }};
+    const expenses = {{ total_expenses | tojson }};
+
+    const monthlyLabels = {{ monthly_labels | tojson }};
+    const monthlyExpenses = {{ monthly_expenses | tojson }};
+
+    const categoryLabels = {{ category_labels | tojson }};
+    const categoryAmounts = {{ category_amounts | tojson }};
+
+
+    // Income vs Expenses Chart
+
+    new Chart(document.getElementById('incomeExpenseChart'), {
+
+        type: 'bar',
+
+        data: {
+            labels: ['Income', 'Expenses'],
+
+            datasets: [{
+                label: 'Amount (PKR)',
+                data: [income, expenses],
+                backgroundColor: ['#16a34a', '#ef4444'],
+                borderRadius: 8,
+                barThickness: 45
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+
+    });
+
+
+    // Monthly Expenses Chart
+
+    new Chart(document.getElementById('monthlyExpenseChart'), {
+
+        type: 'line',
+
+        data: {
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: 'Monthly Expenses',
+                data: monthlyExpenses,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37,99,235,0.12)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+
+    });
+
+
+    // Category-wise Spending Chart
+
+    new Chart(document.getElementById('categoryChart'), {
+
+        type: 'pie',
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                data: categoryAmounts,
+
+                backgroundColor: [
+                    '#16a34a',
+                    '#3b82f6',
+                    '#f59e0b',
+                    '#ef4444',
+                    '#8b5cf6',
+                    '#06b6d4',
+                    '#ec4899'
+                ]
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+
+    });
+
+
+    // My Account Dropdown
+
+    const accountButton = document.getElementById("accountButton");
+    const accountMenu = document.getElementById("accountMenu");
+
+
+    // Open and Close Dropdown
+
+    accountButton.addEventListener("click", function(event) {
+
+        event.stopPropagation();
+
+        const isOpen = accountMenu.classList.toggle("show");
+
+        accountButton.classList.toggle("active", isOpen);
+
+        accountButton.setAttribute("aria-expanded", isOpen);
+
+    });
+
+
+    // Prevent clicks inside menu from closing unexpectedly
+
+    accountMenu.addEventListener("click", function(event) {
+        event.stopPropagation();
+    });
+
+
+    // Close Dropdown When Clicking Outside
+
+    document.addEventListener("click", function() {
+
+        accountMenu.classList.remove("show");
+
+        accountButton.classList.remove("active");
+
+        accountButton.setAttribute("aria-expanded", "false");
+
+    });
+
+
+    // Close Dropdown With Escape Key
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "Escape") {
+
+            accountMenu.classList.remove("show");
+
+            accountButton.classList.remove("active");
+
+            accountButton.setAttribute("aria-expanded", "false");
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

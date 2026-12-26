@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expenses | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>Expense<span>Flow</span></h2>
+
+        <nav>
+            <a href="{{ url_for('home') }}">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('add_transaction') }}">
+                <i class="fas fa-plus-circle"></i> Add Transaction
+            </a>
+
+            <a href="{{ url_for('transactions') }}">
+                <i class="fas fa-exchange-alt"></i> Transactions
+            </a>
+
+            <a href="{{ url_for('income') }}">
+                <i class="fas fa-wallet"></i> Income
+            </a>
+
+            <a href="{{ url_for('expenses') }}" class="active">
+                <i class="fas fa-shopping-cart"></i> Expenses
+            </a>
+
+            <a href="{{ url_for('reports') }}">
+                <i class="fas fa-chart-pie"></i> Reports
+            </a>
+
+            <a href="{{ url_for('settings') }}">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <i class="fas fa-shield-alt"></i>
+            Personal Finance Manager
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar expenses-topbar">
+
+            <div>
+                <h1>Expenses Overview</h1>
+                <p>Track and manage all your spending transactions.</p>
+            </div>
+
+            <a href="{{ url_for('add_transaction') }}" class="add-btn">
+                <i class="fas fa-plus"></i> Add Expense
+            </a>
+
+        </header>
+
+
+        <!-- EXPENSE SUMMARY -->
+        <section class="expense-summary">
+
+            <div class="expense-summary-card">
+
+                <div class="expense-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+
+                <div>
+                    <p>Total Expense Records</p>
+                    <h2>{{ all_transactions|length }}</h2>
+                    <span>All expense transactions</span>
+                </div>
+
+            </div>
+
+            <div class="expense-summary-card">
+
+                <div class="expense-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+
+                <div>
+                    <p>Expense Management</p>
+                    <h2>Active</h2>
+                    <span>Your expense records are listed below</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- EXPENSE HISTORY -->
+        <section class="transactions premium-transactions expense-history">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>
+                        <i class="fas fa-shopping-cart"></i>
+                        Expense History
+                    </h2>
+
+                    <p>All your recorded expense transactions</p>
+                </div>
+
+                <a href="{{ url_for('add_transaction') }}" class="add-btn">
+                    + Add Transaction
+                </a>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="premium-transactions-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transaction in all_transactions %}
+
+                        <tr>
+
+                            <td>#{{ transaction.TransactionID }}</td>
+
+                            <td>
+                                <div class="expense-description">
+
+                                    <div class="expense-row-icon">
+                                        <i class="fas fa-arrow-up"></i>
+                                    </div>
+
+                                    <strong>{{ transaction.Title }}</strong>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="expense-category">
+                                    {{ transaction.Category }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ transaction.TransactionDate.strftime('%d %b %Y') }}
+                            </td>
+
+                            <td>
+                                <span class="expense-amount">
+                                    - Rs. {{ "{:,.2f}".format(transaction.Amount) }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">
+
+                                <div class="expense-empty">
+
+                                    <i class="fas fa-shopping-cart"></i>
+
+                                    <h3>No Expenses Found</h3>
+
+                                    <p>
+                                        You haven't added any expense transactions yet.
+                                    </p>
+
+                                    <a href="{{ url_for('add_transaction') }}"
+                                       class="add-btn">
+                                        + Add Your First Expense
+                                    </a>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>All Transactions | ExpenseFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h2>Expense<span>Flow</span></h2>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="/">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('add_transaction') }}">
+                <i class="fa-solid fa-circle-plus"></i>
+                Add Transaction
+            </a>
+
+            <a href="{{ url_for('transactions') }}" class="active">
+                <i class="fa-solid fa-receipt"></i>
+                Transactions
+            </a>
+
+            <a href="{{ url_for('income') }}">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                Income
+            </a>
+
+            <a href="{{ url_for('expenses') }}">
+                <i class="fa-solid fa-arrow-trend-down"></i>
+                Expenses
+            </a>
+
+            <a href="{{ url_for('reports') }}">
+                <i class="fa-solid fa-chart-pie"></i>
+                Reports
+            </a>
+
+            <a href="{{ url_for('settings') }}">
+                <i class="fa-solid fa-gear"></i>
+                Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <i class="fa-solid fa-shield-halved"></i>
+            <div>
+                <strong>ExpenseFlow</strong>
+                <small>Personal Finance Manager</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="welcome-text">
+                <h1>All Transactions</h1>
+                <p>Manage and review your financial activities.</p>
+            </div>
+
+            <a href="{{ url_for('add_transaction') }}" class="profile-back">
+                <i class="fa-solid fa-plus"></i>
+                New Transaction
+            </a>
+
+        </header>
+
+
+        <!-- Page Heading -->
+        <div class="transactions-page-heading">
+
+            <div>
+                <h2>Transaction History</h2>
+                <p>View, search, edit and manage all your transactions.</p>
+            </div>
+
+            <div class="transactions-heading-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+
+        </div>
+
+
+        <!-- Transactions Card -->
+        <section class="transactions premium-transactions">
+
+            <!-- Section Heading -->
+            <div class="section-heading">
+
+                <div>
+                    <h2>All Records</h2>
+                    <p>Your complete financial activity history.</p>
+                </div>
+
+                <a href="{{ url_for('export_transactions') }}"
+                   class="export-btn">
+                    <i class="fa-solid fa-file-excel"></i>
+                    Export to Excel
+                </a>
+
+            </div>
+
+
+            <!-- Search and Filter -->
+            <form method="GET"
+                  action="{{ url_for('transactions') }}"
+                  class="filter-form premium-filter-form">
+
+                <div class="filter-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search by title or category..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="filter-select">
+                    <i class="fa-solid fa-filter"></i>
+
+                    <select name="type">
+
+                        <option value="">All Transactions</option>
+
+                        <option value="Income"
+                            {% if transaction_type == 'Income' %}selected{% endif %}>
+                            Income
+                        </option>
+
+                        <option value="Expense"
+                            {% if transaction_type == 'Expense' %}selected{% endif %}>
+                            Expense
+                        </option>
+
+                    </select>
+                </div>
+
+                <button type="submit" class="search-filter-btn">
+                    Search
+                </button>
+
+                <a href="{{ url_for('transactions') }}" class="reset-filter-btn">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+                </a>
+
+            </form>
+
+
+            <!-- Table -->
+            <div class="table-container premium-table-container">
+
+                <table class="premium-transactions-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transaction in all_transactions %}
+
+                        <tr>
+
+                            <td>
+                                <span class="transaction-id">
+                                    #{{ transaction.TransactionID }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="table-description">
+                                    <div class="table-description-icon">
+                                        <i class="fa-solid fa-receipt"></i>
+                                    </div>
+
+                                    <strong>{{ transaction.Title }}</strong>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="category-label">
+                                    {{ transaction.Category }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if transaction.TransactionType|lower == 'income' %}
+                                    <span class="type-badge income-badge">
+                                        <i class="fa-solid fa-arrow-up"></i>
+                                        Income
+                                    </span>
+                                {% else %}
+                                    <span class="type-badge expense-badge">
+                                        <i class="fa-solid fa-arrow-down"></i>
+                                        Expense
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="transaction-date">
+                                    {{ transaction.TransactionDate.strftime('%d %b %Y') }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if transaction.TransactionType|lower == 'income' %}
+
+                                    <strong class="income-amount">
+                                        + Rs. {{ "{:,.2f}".format(transaction.Amount) }}
+                                    </strong>
+
+                                {% else %}
+
+                                    <strong class="expense-amount">
+                                        - Rs. {{ "{:,.2f}".format(transaction.Amount) }}
+                                    </strong>
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="transaction-actions">
+
+                                    <a href="{{ url_for('edit_transaction', transaction_id=transaction.TransactionID) }}"
+                                       class="edit-action-btn"
+                                       title="Edit Transaction">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+
+                                    <form action="{{ url_for('delete_transaction', transaction_id=transaction.TransactionID) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Are you sure you want to delete this transaction?')">
+
+                                        <button type="submit"
+                                                class="delete-action-btn"
+                                                title="Delete Transaction">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="empty-transactions">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <h3>No Transactions Found</h3>
+                                <p>Try another search or add a new transaction.</p>
+
+                                <a href="{{ url_for('add_transaction') }}" class="add-btn">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Add Transaction
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
